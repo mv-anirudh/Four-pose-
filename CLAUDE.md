@@ -1,45 +1,45 @@
 # Four Poses
 
-Vintage photo booth web app. Next.js (App Router) + React + TypeScript, static export, no backend. All photo processing happens in the browser on `<canvas>`.
+Vintage photo booth and Instagram Story studio, phone first. Next.js (App Router) + React + TypeScript, static export, no backend. All photo processing happens in the browser on `<canvas>`.
 
 ## Commands
 
 - `npm run dev` start the dev server at http://localhost:3000
 - `npm run typecheck` type-check (run after every change)
+- `npm run lint` and `npm test` lint and unit tests (`tests/`)
 - `npm run build` static export to `out/` (run before calling work done)
 
 ## Architecture
 
-- `components/Booth.tsx` owns all state (`settings`, `photos`, `stickers`) and passes it down. Keep state there; other components stay presentational.
-- `lib/render.ts` is pure canvas code with no React. All drawing and film effects live here. The same `renderStrip()` draws the preview (scale 1) and the downloads (scale 2), so the preview always matches the export.
-- `lib/options.ts` holds every layout, film look, colour and limit. Adding a film or layout means adding one entry there plus its key in `lib/types.ts`.
-- One ivory plate (`InstaPlate`) sits on the stage under the masthead, and only once there is a photo. Its bar holds the strip count (`StripCount`, with the spare-photos option) and a button that opens the Instagram image controls inside the same plate. Do not add a second section between the masthead and the strips. Instagram download and share errors show under their own buttons. The preview canvas takes arrow keys (Shift for bigger steps) to move the strip picked in "Strip to adjust". The image is `renderShare()` in `lib/render.ts`: strips placed by `Placement` (centre and height as fractions of the image, plus rotation). `presetPlacements()` gives the starting layout; Booth resets placements when size, strip count, arrangement or layout changes. The preview and the download use the same placements.
-- Extra strips drop out on the stage beside strip 1, each with its own download button, using `photoSets()` like the Instagram image. Every strip is an editable `StripCanvas`: a spare-photo strip maps its frames to photos `i * perStrip` onward, and a copy of strip 1 edits strip 1's photos and stickers. All strips share one height, set in CSS from the stage width (`cqw`) and `--copies` so they always fit side by side.
-- `developFrame()` caches preview frames by photo, crop, size and film settings, so a drag only redoes the frame that changed. Exports (scale 2) are not cached.
-- Every strip edit has a keyboard path: invisible `.strip-key` buttons sit over each frame (arrow keys re-centre) and each sticker (arrow keys move, Delete removes). Keep that when adding strip interactions.
-- The strip uses `touch-action: pan-y` so a vertical swipe scrolls the page; a touch pan must start sideways, and StripCanvas holds the gesture once something is moving.
-- On a stage narrower than 520px, strips show one at a time at full size, picked with the "Strip to show" buttons.
-- Fonts are self-hosted in `app/fonts` (see `app/fonts.css`); the page makes no third-party requests. Type sizes are in `rem`.
-- Downloads: in app browsers (Instagram, Facebook, X, TikTok and others, detected in `lib/inapp.ts`) a download link does nothing, so `download()` in Booth opens `SaveDialog` with the image as a data URL to press and hold, plus Share where supported. Elsewhere it is a normal `<a download>`.
-- Hold-to-pick-up (380 ms, 7 px slop) is used on the strip (swap) and the tray (move). A move before the hold completes is a pan or a scroll.
-- Coordinates for stickers and dragging are in "strip units" from `geometry(layout)`, not screen pixels.
+- **Doc → Scene → canvas.** A `Doc` (`lib/types.ts`) is what the person edits. `buildScene(doc)` (`lib/scene.ts`) runs the template, applies their edits and adds their stickers and text. `paintScene()` (`lib/paint.ts`) draws the result. The editor, thumbnails, preview and every export go through it, so the preview matches the file. Never add a look that exists only in CSS.
+- `components/useStudio.ts` owns all editor state: the project (versions of one memory), undo history, loaded photos and the draft. `components/App.tsx` owns which screen is showing, the file input and browser history. Other components stay presentational.
+- When touching `history.pushState` or `replaceState`, spread `history.state`. Next.js reloads the page on Back if its own fields are missing.
+- `lib/project.ts` and `lib/edit.ts` are pure functions that return a new `Doc`. A change with a tag folds into the previous one, so a drag, slider or typing run is one undo; `settle()` ends it.
+- Moves are stored per template and size (`template/format/id`); styles, words and hidden items per template. Crops are stored by photo, so shuffling keeps them.
+- A template is one entry in `lib/templates.ts` plus its key in `lib/types.ts`. It draws on a virtual page (940 × 1310, or 1000 × 1000 when square) that is fitted into the size's safe area from `lib/formats.ts`. Films, backgrounds, stickers, fonts and moods work the same way: one entry in their own file.
+- `grade()` (`lib/films.ts`) develops a whole photo once per look, and its result does not depend on size. Grain, vignette, leaks and wear are drawn in scene units.
+- Memory: a photo is kept as a JPEG blob (2400 px at most) and two small canvases. `lib/export.ts` opens full photos one at a time and releases them.
+- `components/Stage.tsx` holds the gestures: drag, pinch and twist, hold to swap (380 ms), double tap to edit words. Only the canvas blocks page scrolling. Every edit has a keyboard path through the invisible `.el-key` buttons; keep that when adding interactions.
+- Saving: in app browsers (`lib/inapp.ts`) a download link does nothing, so the finish screen shows the image as a data link to press and hold. Elsewhere it is an `<a download>`, plus the share menu where files can be shared.
+- Drafts (`lib/drafts.ts`) live in IndexedDB on the device. Sample photos are not saved.
+- Fonts are self-hosted in `app/fonts`; the page makes no third-party requests.
+- The page height is `--vh`, set from `visualViewport`, so the keyboard shrinks the layout. Text fields stay at 16px or iPhones zoom in.
 
 ## Conventions
 
 - Strict TypeScript, no `any`.
 - Plain CSS in `app/globals.css` with tokens in `:root` (`--enamel`, `--paper`, `--curtain`, `--lamp`, `--ink`). No Tailwind or UI library.
-- Film effects are done per pixel in `developFrame()`, not with `ctx.filter`, because Safari support for `ctx.filter` is unreliable.
+- Film colour is done per pixel in `grade()`, not with `ctx.filter`, because Safari support for `ctx.filter` is unreliable.
 - Photos are never uploaded anywhere. Do not add network calls that send images off the device.
-- UI copy: sentence case, plain verbs, buttons say what they do ("Download strip"). Errors say what happened and how to fix it.
-- Respect `prefers-reduced-motion`; the strip "print" animation is the only decorative motion.
+- UI copy: sentence case, plain verbs, buttons say what they do ("Save image"). Errors say what happened and how to fix it.
+- Respect `prefers-reduced-motion`; the print coming out of the slot is the only decorative motion.
 
 ## Design
 
-The page is the outside of a 1960s photo booth: enamel green body, curtain-red lit sign, amber lamp lettering (Bungee), ivory control plate. Strip captions use Caveat (handwriting) and Special Elite (typewriter date stamp). Keep new UI inside this palette and type set.
+The page is the outside of a 1960s photo booth: enamel green body, curtain-red lit sign, amber lamp lettering (Bungee), ivory control plate. Bungee is for the sign only, Bricolage Grotesque for all interface text. The other faces in `lib/text.ts` appear only on the prints and in the lettering picker. Keep new UI inside this palette and type set.
 
 ## Ideas not built yet
 
-- Zoom inside a frame (pinch or slider)
-- 9-photo grid layout
-- Remember settings between visits (localStorage)
 - HEIC conversion in the browser
+- More than one saved draft
+- Short video or animated Story export

@@ -1,6 +1,6 @@
 # Four Poses
 
-A vintage photo booth in the browser, built with Next.js, React and TypeScript. Add your photos (or use the camera), pick a film look, and download a strip sized for Instagram. Photos never leave the device: there is no server and no upload.
+A vintage photo booth and Story studio in the browser, built with Next.js, React and TypeScript. Add photos (or pose for the camera), and get an Instagram Story, post, wallpaper or printable strip. Photos never leave the device: there is no server and no upload.
 
 ## Run it
 
@@ -15,45 +15,50 @@ Open http://localhost:3000. The camera works on `localhost` and on HTTPS sites.
 
 Other commands:
 
-- `npm run build` makes a static site in `out/` that any static host can serve (Vercel, Netlify, GitHub Pages)
-- `npm run typecheck` checks types without building
+- `npm run build` makes a static site in `out/` that any static host can serve
+- `npm run typecheck` checks types
+- `npm run lint` runs oxlint
+- `npm test` runs the unit tests in `tests/`
 
 ## Features
 
-- Add photos by file picker, drag and drop, or paste; or shoot a session with the camera and a 3, 5 or 10 second countdown
-- Layouts: 4, 3 and 2 pose strips, 2 by 2 grid, single frame
-- Film looks: Silver, Sepia, Faded '74, Drugstore, Carnival, As shot
-- Grain, dark corners, light leak, dust and scratches
-- Paper colours, handwritten caption, typewriter date stamp
-- Emoji stickers (drag to move, double-click to remove)
-- Drag a photo inside its frame to re-centre the crop
-- Hold a photo on the strip and drop it on another frame to swap them; hold a photo in the tray and drop it on another slot to move it
-- Download the plain strip
-- Instagram image (Story 9:16 or post 4:5) with 1 to 3 strips, fanned, side by side or scattered; drag strips in the preview window to place them, tilt each one, and let spare photos fill the extra strips; Share button on phones
+- 15 templates that lay themselves out again for each size: Story 9:16, portrait 4:5, square 1:1, wallpaper 9:16 and a 2 × 6 inch strip
+- Up to 12 photos from the gallery, drag and drop, paste or the booth camera (3 or 5 second countdown, 2 to 4 poses, single retakes)
+- Move, pinch, turn and tilt photos, prints, words and stickers; snap guides; undo and redo; hold a photo to swap it with another
+- 13 film looks with a strength slider, plus brightness, contrast, warmth, fade, grain, dark corners, light leak and wear
+- 24 backgrounds, any colour, colours taken from your photos, or a photo blurred
+- 28 drawn stickers and 8 kinds of lettering, all bundled
+- Moods, Match my photos, Surprise me, Shuffle, before and after, and several versions of one memory
+- PNG or JPEG, a see-through cut-out, a 4 × 6 inch sheet of two strips, and the phone's share menu
+- A small "Made with Four Poses" line, on by default, with a switch under File options
+- One draft kept in this browser, which can be continued or deleted
 
 ## Structure
 
 ```
-app/
-  layout.tsx        page shell, fonts, metadata
-  page.tsx          renders <Booth />
-  globals.css       all styling (plain CSS, design tokens at the top)
+app/                  page shell, fonts, all styling (globals.css)
 components/
-  Booth.tsx         owns all state; wires the pieces together
-  StripCanvas.tsx   live preview canvas; drag to pan photos and move stickers
-  Panel.tsx         the settings panel
-  CameraDialog.tsx  camera, countdown and capture
-  Tray.tsx          photo thumbnails; hold and drag to reorder
-  SharePreview.tsx  the display window: live, draggable Instagram preview
+  App.tsx             screens, file input, browser Back
+  useStudio.ts        all editor state: project, undo, photos, drafts
+  Home, Editor, Finish, BoothCamera
+  Stage.tsx           the editing canvas and its gestures
+  sheets.tsx          the seven tool sheets
+  PickedPanel.tsx     controls for whatever is selected
 lib/
-  types.ts          shared types
-  options.ts        layouts, films, colours, limits, default settings
-  render.ts         canvas drawing: film effects, strip, Instagram export
-  photos.ts         loading and downscaling photos
+  types, formats      data shapes and sizes
+  templates, films, backgrounds, stickers, text, moods
+  project, edit       pure changes to a document
+  scene, paint        document to scene to canvas
+  export, photos, drafts
+tests/                unit tests for lib/
 ```
 
 ## Known limits
 
-- HEIC photos open only in Safari; convert to JPG elsewhere
-- No zoom inside a frame yet, only re-centring
-- Nothing is saved between visits
+- HEIC photos open only in Safari; save them as JPG elsewhere
+- A website cannot post to Instagram directly. It opens the phone's share menu, or saves the image for you to post
+- The draft lives only in this browser, and the browser may clear it
+
+## Fonts
+
+Bungee, Bricolage Grotesque, Caveat, Special Elite, Limelight, Bodoni Moda, Yellowtail and Homemade Apple, self-hosted in `app/fonts` under the SIL Open Font License or Apache License 2.0.

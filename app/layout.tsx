@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     'Turn your photos into a vintage photo booth strip, sized for Instagram. Everything stays on your device.',
   openGraph: {
     title: 'Four Poses',
-    description: 'Turn your photos into a vintage photo booth strip. Everything stays on your device.',
+    description: 'Turn your photos into Stories and vintage photo booth strips. Everything stays on your device.',
     type: 'website',
   },
 };
@@ -16,6 +16,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
+  // The on-screen keyboard shrinks the page instead of covering the panel being typed in.
+  interactiveWidget: 'resizes-content',
   themeColor: '#17463f',
 };
 

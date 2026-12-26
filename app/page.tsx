@@ -1,5 +1,5 @@
-import Booth from '@/components/Booth';
+import App from '@/components/App';
 
 export default function Page() {
-  return <Booth />;
+  return <App />;
 }
