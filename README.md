@@ -30,7 +30,7 @@ Other commands:
 - 28 drawn stickers and 8 kinds of lettering, all bundled
 - Moods, Match my photos, Surprise me, Shuffle, before and after, and several versions of one memory
 - PNG or JPEG, a see-through cut-out, a 4 × 6 inch sheet of two strips, and the phone's share menu
-- A small "Made with Four Poses" line, on by default, with a switch under File options
+- A booth mark on every print (ticket, ink stamp or lit sign) that suits the template, carries the date, and can be moved, swapped or removed
 - One draft kept in this browser, which can be continued or deleted
 
 ## Structure

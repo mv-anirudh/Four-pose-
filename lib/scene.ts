@@ -1,14 +1,16 @@
 import { clamp, isDark, stampDate } from './canvas';
 import { inkFor } from './backgrounds';
 import { FORMATS, LAYOUTS, stripGeometry } from './formats';
-import { STICKERS } from './stickers';
+import { MARKS, STICKERS } from './stickers';
 import { Page, slotsFor, stripPrint, TEMPLATES } from './templates';
 import { layoutText } from './text';
-import type { BackgroundChoice, Crop, Doc, Edit, El, Photo, PhotoWindow, PickableEl, PrintEl, Scene, TextStyle } from './types';
+import type { BackgroundChoice, Crop, Doc, Edit, El, MarkKey, Photo, PhotoWindow, PickableEl, PrintEl, Scene, StickerEl, TemplateKey, TextStyle } from './types';
 
 /* Turns a Doc into a Scene: the template's layout, then the person's changes, then what they added. */
 
 export const FREE = 'free:';
+/** The id of the booth mark. */
+export const MARK = 'signature';
 
 /** Moves belong to one template in one format; words and styling follow the template everywhere. */
 export function moveKey(doc: Doc, id: string): string {
@@ -55,6 +57,33 @@ export function backgroundOf(doc: Doc): BackgroundChoice {
   return doc.background ?? { key: TEMPLATES[doc.template].background };
 }
 
+/** The mark that suits each template: never a second ticket beside a ticket, or a stamp beside a postmark. */
+const SUITS: Partial<Record<TemplateKey, MarkKey>> = {
+  twostrips: 'sign', classic: 'sign', friends: 'sign', cinema: 'ticket', travel: 'ticket', birthday: 'ticket', photodump: 'ticket', weekend: 'ticket',
+};
+
+export function markOf(doc: Doc): MarkKey | null {
+  if (!doc.signature) return null;
+  if (doc.signature !== 'auto') return doc.signature;
+  return doc.format === 'strip' ? 'stamp' : (SUITS[doc.template] ?? 'stamp');
+}
+
+/** The booth's keepsake sits in room kept for it under the layout, or in the corner of a strip's foot. */
+function boothMark(doc: Doc, mark: MarkKey, W: number, H: number, ink: string, note: string): StickerEl {
+  const sticker = MARKS[mark].sticker;
+  const { w, h } = STICKERS[sticker];
+  const strip = doc.format === 'strip';
+  const { safe } = FORMATS[doc.format];
+  const scale = strip ? 0.56 : 1;
+  const paperInk = isDark(doc.paper ?? '#efe9dc') ? '#efe9dc' : '#1b1a17';
+  return {
+    kind: 'sticker', id: MARK, sticker, note, scale, rot: mark === 'sign' ? 0 : -0.025,
+    x: strip ? W - 26 - (w * scale) / 2 : W / 2,
+    y: strip ? H - 18 - (h * scale) / 2 : Math.min(H - 50, safe.y + safe.h + 88),
+    color: mark === 'stamp' ? (strip ? paperInk : ink) : undefined,
+  };
+}
+
 export function buildScene(doc: Doc): Scene {
   const f = FORMATS[doc.format];
   const date = doc.dateOn ? doc.date : '';
@@ -77,6 +106,9 @@ export function buildScene(doc: Doc): Scene {
     t.build(page);
     els = page.els;
   }
+
+  const mark = markOf(doc);
+  if (mark) els.push(boothMark(doc, mark, W, H, ink, stampDate(date)));
 
   els = els.flatMap((el): El[] => {
     if (el.kind === 'decor') return [el];
@@ -117,16 +149,6 @@ export function buildScene(doc: Doc): Scene {
   // Sorting is stable, so anything never brought forward keeps the template's order.
   els = els.map((el, i) => ({ el, i })).sort((a, b) => (a.el.z ?? 0) - (b.el.z ?? 0) || a.i - b.i).map(({ el }) => el);
 
-  if (doc.signature) {
-    // A small paper label below the layout, so it reads on any background and covers nothing.
-    const strip = doc.format === 'strip';
-    const paper = strip ? (doc.paper ?? '#efe9dc') : null;
-    els.push({
-      kind: 'text', id: 'signature', text: 'Made with Four Poses', x: W / 2, y: strip ? H - 18 : Math.min(H - 32, f.safe.y + f.safe.h + 66), rot: 0, scale: 1, font: 'type',
-      size: strip ? 18 : 28, color: paper && isDark(paper) ? '#efe9dc' : '#1b1a17', align: 'center', plate: !strip, maxW: W * 0.8, maxLines: 1,
-    });
-  }
-
   const slots = Math.max(0, ...els.flatMap((el) => (el.kind === 'print' ? el.windows.map((w) => w.slot + 1) : [])));
   return { W, H, background, ink, accent, els, slots };
 }
@@ -165,7 +187,7 @@ export interface Hit {
 export function hitTest(scene: Scene, x: number, y: number, slack = 0): Hit | null {
   for (let i = scene.els.length - 1; i >= 0; i--) {
     const el = scene.els[i];
-    if (el.kind === 'decor' || el.id === 'signature') continue;
+    if (el.kind === 'decor') continue;
     const p = toLocal(el, x, y);
     const { w, h } = sizeOf(el);
     const pad = el.kind === 'print' ? 0 : slack / el.scale;

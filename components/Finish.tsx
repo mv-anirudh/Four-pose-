@@ -6,6 +6,9 @@ import Icon from './Icon';
 import type { Studio } from './useStudio';
 import { makeOutput, type FileKind, type Output, type OutputKind } from '@/lib/export';
 import { FORMATS } from '@/lib/formats';
+import { markOf } from '@/lib/scene';
+import { MARK_KEYS, MARKS } from '@/lib/stickers';
+import type { MarkKey } from '@/lib/types';
 import { inAppName, isInAppBrowser } from '@/lib/inapp';
 
 interface Shown extends Output {
@@ -128,7 +131,7 @@ export default function Finish({ s, onBack, onNew }: { s: Studio; onBack: () => 
     setSaid(ready.length > 1 ? `${ready.length} images saved. Look in your downloads.` : 'Saved. Look in your downloads.');
   };
 
-  const sign = (on: boolean) => s.changeProject((p) => ({ ...p, docs: p.docs.map((d) => ({ ...d, signature: on })) }));
+  const sign = (signature: MarkKey | false) => s.changeProject((p) => ({ ...p, docs: p.docs.map((d) => ({ ...d, signature })) }));
 
   return (
     <main className="finish">
@@ -178,6 +181,13 @@ export default function Finish({ s, onBack, onNew }: { s: Studio; onBack: () => 
           </p>
         )}
 
+        <div className="mark">
+          <h2>Booth mark</h2>
+          <Choice<MarkKey | 'none'> label="Booth mark" value={markOf(doc) ?? 'none'} onChange={(v) => sign(v === 'none' ? false : v)}
+            options={[...MARK_KEYS.map((key) => ({ key, label: MARKS[key].label })), { key: 'none' as const, label: 'None' }]} />
+          <p className="note">A keepsake from the booth. Four Poses is free, and this is how friends find it.</p>
+        </div>
+
         <details className="more">
           <summary>File options</summary>
           <Choice<OutputKind>
@@ -195,7 +205,6 @@ export default function Finish({ s, onBack, onNew }: { s: Studio; onBack: () => 
           {project.docs.length > 1 && (
             <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />Save all {project.docs.length} versions together</label>
           )}
-          <label className="check"><input type="checkbox" checked={doc.signature} onChange={(e) => sign(e.target.checked)} />Show &ldquo;Made with Four Poses&rdquo;</label>
         </details>
         <button type="button" className="link" onClick={onNew}>Make another</button>
       </div>

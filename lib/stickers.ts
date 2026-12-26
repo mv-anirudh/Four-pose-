@@ -1,5 +1,6 @@
+import { isDark } from './canvas';
 import { FONTS } from './text';
-import type { StickerKey } from './types';
+import type { MarkKey, StickerKey } from './types';
 
 /* Every sticker is drawn here, in the booth palette, so it looks the same on every device. */
 
@@ -11,7 +12,7 @@ const GREEN = '#17463f';
 const ROSE = '#d98f92';
 const BLUE = '#3f6275';
 
-type Draw = (c: CanvasRenderingContext2D, color: string) => void;
+type Draw = (c: CanvasRenderingContext2D, color: string, note?: string) => void;
 
 interface StickerDef {
   label: string;
@@ -66,7 +67,7 @@ function pen(c: CanvasRenderingContext2D, d: string, color: string, width = 0.05
   c.stroke(P(d));
 }
 
-function words(c: CanvasRenderingContext2D, text: string, color: string, px: number, y = 0, font: 'hand' | 'type' = 'hand'): void {
+function words(c: CanvasRenderingContext2D, text: string, color: string, px: number, y = 0, font: 'hand' | 'type' | 'sign' = 'hand'): void {
   // Text below 1px is unreliable, so set it large and scale the context down.
   c.save();
   c.scale(0.01, 0.01);
@@ -357,6 +358,72 @@ export const STICKERS: Record<StickerKey, StickerDef> = {
     label: 'Underline', w: 280, h: 40, color: RED,
     draw: (c, k) => pen(c, 'M-.48 .01C-.2-.045 .16-.05 .47-.02 .2-.01-.1 .01-.3 .06-.06 .035 .14 .03 .3 .04', k, 0.016),
   },
+  markticket: {
+    label: 'Booth ticket', w: 250, h: 76, color: AMBER,
+    draw: (c, k, note) => {
+      const ink = isDark(k) ? CUT : INK;
+      c.fillStyle = k;
+      c.fill(P('M-.5-.152H-.325A.02 .02 0 0 0-.285-.152H.5V-.03A.03 .03 0 0 0 .5 .03V.152H-.285A.02 .02 0 0 0-.325 .152H-.5V.03A.03 .03 0 0 0-.5-.03Z'));
+      c.shadowColor = 'transparent';
+      c.save();
+      c.setLineDash([0.012, 0.016]);
+      c.lineCap = 'butt';
+      pen(c, 'M-.305-.118V.118', ink, 0.006);
+      c.restore();
+      // A tiny strip of four on the stub.
+      c.save();
+      c.translate(-0.4, 0);
+      c.rotate(-0.08);
+      c.fillStyle = CUT;
+      c.fillRect(-0.037, -0.118, 0.074, 0.236);
+      c.fillStyle = RED;
+      for (let i = 0; i < 4; i++) c.fillRect(-0.027, -0.107 + i * 0.05, 0.054, 0.042);
+      c.restore();
+      c.save();
+      c.translate(0.095, 0);
+      words(c, 'FOUR POSES', isDark(k) ? CUT : RED, 0.099, -0.034, 'sign');
+      words(c, note ? `Photo booth, ${note}` : 'Photo booth', ink, 0.047, 0.066, 'type');
+      c.restore();
+    },
+  },
+  markstamp: {
+    label: 'Booth stamp', w: 250, h: 82, color: INK,
+    draw: (c, k, note) => {
+      c.globalAlpha *= 0.88;
+      pen(c, 'M-.44-.155H.44A.05 .05 0 0 1 .49-.105V.105A.05 .05 0 0 1 .44 .155H-.44A.05 .05 0 0 1-.49 .105V-.105A.05 .05 0 0 1-.44-.155Z', k, 0.013);
+      pen(c, 'M-.435-.133H.435A.033 .033 0 0 1 .468-.1V.1A.033 .033 0 0 1 .435 .133H-.435A.033 .033 0 0 1-.468 .1V-.1A.033 .033 0 0 1-.435-.133Z', k, 0.005);
+      words(c, 'FOUR POSES', k, 0.119, -0.034, 'sign');
+      words(c, note ? `Photo booth, ${note}` : 'Photo booth', k, 0.054, 0.076, 'type');
+    },
+  },
+  marksign: {
+    label: 'Booth sign', w: 250, h: 76,
+    draw: (c) => {
+      const board = P('M-.47-.152H.47A.03 .03 0 0 1 .5-.122V.122A.03 .03 0 0 1 .47 .152H-.47A.03 .03 0 0 1-.5 .122V-.122A.03 .03 0 0 1-.47-.152Z');
+      c.fillStyle = RED;
+      c.fill(board);
+      c.shadowColor = 'transparent';
+      c.strokeStyle = '#c9cfca';
+      c.lineWidth = 0.012;
+      c.stroke(board);
+      c.fillStyle = '#ffdf94';
+      const bulb = (x: number, y: number) => {
+        c.beginPath();
+        c.arc(x, y, 0.0105, 0, Math.PI * 2);
+        c.fill();
+      };
+      for (let i = 0; i < 17; i++) {
+        bulb(-0.464 + i * 0.058, -0.117);
+        bulb(-0.464 + i * 0.058, 0.117);
+      }
+      for (const y of [-0.059, 0, 0.059]) {
+        bulb(-0.464, y);
+        bulb(0.464, y);
+      }
+      words(c, 'FOUR POSES', '#5a0f19', 0.122, 0.011, 'sign');
+      words(c, 'FOUR POSES', AMBER, 0.122, 0.003, 'sign');
+    },
+  },
   xoxo: { label: 'xoxo', w: 190, h: 90, color: RED, draw: (c, k) => handCut(c, 'xoxo', k, 0.46) },
   thisone: { label: 'this one!', w: 230, h: 80, color: INK, draw: (c, k) => handCut(c, 'this one!', k, 0.3) },
   us: { label: 'us', w: 120, h: 100, color: INK, draw: (c, k) => handCut(c, 'us', k, 0.72) },
@@ -374,13 +441,21 @@ export const STICKER_SETS: { label: string; keys: StickerKey[] }[] = [
   { label: 'Cut-outs', keys: ['star', 'sparkle', 'sparkles', 'flash', 'crown'] },
 ];
 
+/** Offered on the save screen and when the mark is picked, never in the sticker sheet. */
+export const MARKS: Record<MarkKey, { label: string; sticker: StickerKey }> = {
+  ticket: { label: 'Ticket', sticker: 'markticket' },
+  stamp: { label: 'Ink stamp', sticker: 'markstamp' },
+  sign: { label: 'Lit sign', sticker: 'marksign' },
+};
+export const MARK_KEYS = Object.keys(MARKS) as MarkKey[];
+
 export const STICKER_COLORS = [RED, ROSE, AMBER, GREEN, BLUE, INK, CUT];
 
 /** Things that sit on the page and cast a little shadow. Pen marks do not. */
-const LIFTED = new Set<StickerKey>(['heart', 'star', 'sparkle', 'flash', 'crown', 'cherries', 'tape', 'tapecheck', 'tapestripe', 'clip', 'stamp', 'ticket', 'daisy']);
+const LIFTED = new Set<StickerKey>(['markticket', 'marksign', 'heart', 'star', 'sparkle', 'flash', 'crown', 'cherries', 'tape', 'tapecheck', 'tapestripe', 'clip', 'stamp', 'ticket', 'daisy']);
 
 /** Draws a sticker centred on the current origin. `px` is the canvas pixels per scene unit, for the shadow. */
-export function drawSticker(ctx: CanvasRenderingContext2D, key: StickerKey, color: string | undefined, px: number): void {
+export function drawSticker(ctx: CanvasRenderingContext2D, key: StickerKey, color: string | undefined, px: number, note = ''): void {
   const s = STICKERS[key];
   ctx.save();
   ctx.lineJoin = 'round';
@@ -391,6 +466,6 @@ export function drawSticker(ctx: CanvasRenderingContext2D, key: StickerKey, colo
     ctx.shadowBlur = 7 * px;
     ctx.shadowOffsetY = 3 * px;
   }
-  s.draw(ctx, color ?? s.color ?? INK);
+  s.draw(ctx, color ?? s.color ?? INK, note);
   ctx.restore();
 }

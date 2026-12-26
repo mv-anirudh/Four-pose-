@@ -9,7 +9,7 @@ import { lookFor } from '@/lib/films';
 import { paintScene } from '@/lib/paint';
 import { screenSource } from '@/lib/photos';
 import { swapPhotos } from '@/lib/project';
-import { cropFor, findSlot, hitTest, photoAt, sizeOf, slotAt } from '@/lib/scene';
+import { MARK, cropFor, findSlot, hitTest, photoAt, sizeOf, slotAt } from '@/lib/scene';
 import { loadFonts } from '@/lib/text';
 import type { Crop, PhotoWindow, PickableEl, PrintEl } from '@/lib/types';
 
@@ -393,7 +393,7 @@ export default function Stage({ s, compare, printKey, onEditText }: Props) {
   const targets = useMemo(() => {
     const list: { key: string; label: string; sel: Selection; el: PickableEl; win?: PhotoWindow }[] = [];
     for (const el of scene.els) {
-      if (el.kind === 'decor' || el.id === 'signature') continue;
+      if (el.kind === 'decor') continue;
       if (el.kind === 'print') {
         for (const win of (el as PrintEl).windows) {
           list.push({ key: `${el.id}-${win.slot}`, label: `Photo ${win.slot + 1}. Arrow keys re-centre it, plus and minus zoom.`, sel: { id: el.id, slot: win.slot, mode: 'photo' }, el, win });
@@ -402,7 +402,7 @@ export default function Stage({ s, compare, printKey, onEditText }: Props) {
           list.push({ key: `${el.id}-frame`, label: `${WHAT.print} with photo ${el.windows[0].slot + 1}. Arrow keys move it, square brackets tilt it, F brings it forward.`, sel: { id: el.id, mode: 'frame' }, el });
         }
       } else {
-        const name = el.kind === 'text' ? `Words: ${el.text}` : WHAT.sticker;
+        const name = el.kind === 'text' ? `Words: ${el.text}` : el.id === MARK ? 'Booth mark' : WHAT.sticker;
         list.push({ key: el.id, label: `${name}. Arrow keys move, square brackets tilt, Delete removes.`, sel: { id: el.id, mode: 'frame' }, el });
       }
     }

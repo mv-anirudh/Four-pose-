@@ -110,6 +110,8 @@ export async function loadDraft(): Promise<{ project: Project; photos: Map<strin
   }
   const docs = raw.project.docs.map((d) => ({
     ...d,
+    // Drafts from before the booth marks only knew on or off.
+    signature: (d.signature as unknown) === true ? 'auto' : d.signature,
     order: d.order.filter((id) => photos.has(id)),
     background: d.background?.photoId && !photos.has(d.background.photoId) ? null : d.background,
   }));

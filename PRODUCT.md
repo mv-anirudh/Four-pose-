@@ -19,7 +19,7 @@ Four Poses turns ordinary photos into Instagram Stories, posts, wallpapers and p
 - **Nothing is uploaded.** All photo processing happens on the device, on `<canvas>`. There is no server, no account and no upload.
 - **It feels like a real booth.** The page is the outside of a 1960s booth, the strip drops out of a slot, and the film looks, grain, light leaks and wear imitate real booth prints. There are templates, but it is not a general design tool.
 - **Output is ready for Instagram.** Fifteen templates lay themselves out for Story, portrait and square, clear of the parts Instagram covers, plus a share button on phones.
-- **Free, with no sign-up**, forced watermark or paywall. A small "Made with Four Poses" line is on by default and can be turned off under File options.
+- **Free, with no sign-up**, forced watermark or paywall. A small Four Poses booth mark (ticket, ink stamp or lit sign) is on by default. It has to be nice enough to keep: people can move it, swap it or remove it.
 
 ## Operating Context
 
@@ -48,7 +48,7 @@ No testimonials, user numbers, press or reviews exist. Do not invent any.
 ## Product Principles
 
 1. **Private by construction.** Photos stay on the device; any feature that would need a server is out of scope.
-2. **Free and clean.** No ads, accounts, tracking or paywalls, now or later. The one trade is a small "Made with Four Poses" line, which people can turn off.
+2. **Free and clean.** No ads, accounts, tracking or paywalls, now or later. The one trade is a small booth mark, which people can swap or remove.
 3. **Phone first.** Design for a phone in one hand first, then scale up to desktop.
 4. **The booth, not an editor.** Controls and motion should feel like using a photo booth, not filling in a form.
 5. **What you see is what you download.** The preview and the export are drawn by the same code and must match.

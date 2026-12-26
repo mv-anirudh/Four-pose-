@@ -5,10 +5,10 @@ import { Choice, Colours, degrees, percent, Slider, Tool } from './controls';
 import Icon from './Icon';
 import type { Studio } from './useStudio';
 import { bringToFront, duplicateEl, getTransform, isFree, removeEl, resetEl, setCrop, setStyle, setTransform } from '@/lib/edit';
-import { cropFor, photoAt } from '@/lib/scene';
-import { STICKER_COLORS, STICKERS } from '@/lib/stickers';
+import { cropFor, MARK, markOf, photoAt } from '@/lib/scene';
+import { MARK_KEYS, MARKS, STICKER_COLORS, STICKERS } from '@/lib/stickers';
 import { FONT_KEYS, FONTS, loadFaces } from '@/lib/text';
-import type { Align, Crop, PickableEl } from '@/lib/types';
+import type { Align, Crop, MarkKey, PickableEl } from '@/lib/types';
 
 /** Stands in for emptied words, so the box stays open while they are retyped. It draws as nothing. */
 const BLANK = '\u200b';
@@ -42,6 +42,7 @@ export default function PickedPanel({ s, editText, onReplace }: Props) {
 
   const t = getTransform(doc, sel.id);
   const free = isFree(sel.id);
+  const mark = sel.id === MARK ? markOf(doc) : null;
   const done = () => s.select(null);
   const tilt = (
     <Slider label="Tilt" min={-Math.PI / 2} max={Math.PI / 2} value={Math.max(-Math.PI / 2, Math.min(Math.PI / 2, el.rot))} show={degrees} onDone={settle}
@@ -108,6 +109,10 @@ export default function PickedPanel({ s, editText, onReplace }: Props) {
   if (el.kind === 'sticker') {
     return (
       <Panel title={STICKERS[el.sticker].label} onDone={done}>
+        {mark && (
+          <Choice<MarkKey> label="Booth mark" value={mark} onChange={(signature) => change((d) => ({ ...d, signature }))}
+            options={MARK_KEYS.map((key) => ({ key, label: MARKS[key].label }))} />
+        )}
         {size}
         {tilt}
         {STICKERS[el.sticker].color && (

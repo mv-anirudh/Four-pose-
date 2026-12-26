@@ -385,5 +385,5 @@ function boxWidth(el: TextEl, w: number): number {
 }
 
 function paintSticker(ctx: Ctx, el: StickerEl, px: number): void {
-  drawSticker(ctx, el.sticker, el.color, px * el.scale);
+  drawSticker(ctx, el.sticker, el.color, px * el.scale, el.note);
 }

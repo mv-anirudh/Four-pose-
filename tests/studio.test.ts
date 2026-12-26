@@ -4,7 +4,7 @@ import { curves, FILM_KEYS, lookFor } from '../lib/films';
 import { FORMAT_KEYS, FORMATS, LAYOUTS, stripGeometry } from '../lib/formats';
 import { applyMood, MOODS, surprise } from '../lib/moods';
 import { addPhotos, duplicateDoc, movePhoto, newDoc, patchDoc, record, redo, removePhoto, replacePhoto, settle, shufflePhotos, startHistory, swapPhotos, undo, withTemplate } from '../lib/project';
-import { buildScene, cropFor, photoAt, placePhoto } from '../lib/scene';
+import { buildScene, cropFor, MARK, markOf, photoAt, placePhoto } from '../lib/scene';
 import { TEMPLATE_KEYS, TEMPLATES } from '../lib/templates';
 import type { Crop, Doc, LayoutKey, TemplateKey } from '../lib/types';
 
@@ -196,5 +196,19 @@ describe('watermark', () => {
       expect(mark.y).toBeLessThan(s.H);
       expect(buildScene({ ...d, signature: false }).els.some((e) => e.id === 'signature')).toBe(false);
     }
+  });
+
+  it('changes with the template until one is picked, and removing it turns it off', () => {
+    const d = doc();
+    expect(markOf({ ...d, format: 'story', template: 'travel' })).toBe('ticket');
+    expect(markOf({ ...d, format: 'story', template: 'twostrips' })).toBe('sign');
+    expect(markOf({ ...d, template: 'travel', signature: 'stamp' })).toBe('stamp');
+    expect(markOf(removeEl(d, MARK))).toBeNull();
+  });
+
+  it('can be moved like anything else', () => {
+    const d = { ...doc(), format: 'story' as const };
+    const at = (x: Doc) => buildScene(x).els.find((e) => e.id === MARK)!.y;
+    expect(at(setTransform(d, MARK, { y: -0.1 }))).toBeLessThan(at(d));
   });
 });

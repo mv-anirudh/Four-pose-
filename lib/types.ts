@@ -37,7 +37,13 @@ export type TemplateKey =
   | 'weekend'
   | 'cinema';
 
+/** The keepsake the booth leaves on a print: Four Poses' own name, drawn as something from the booth. */
+export type MarkKey = 'ticket' | 'stamp' | 'sign';
+
 export type StickerKey =
+  | 'markticket'
+  | 'markstamp'
+  | 'marksign'
   | 'heart'
   | 'heartline'
   | 'hearts'
@@ -179,7 +185,8 @@ export interface Doc {
   texts: FreeText[];
   stickers: FreeSticker[];
   edits: Record<string, Edit>;
-  signature: boolean;
+  /** Which booth mark to leave. 'auto' takes the one that suits the template. */
+  signature: MarkKey | 'auto' | false;
 }
 
 /* ---------- Scene ---------- */
@@ -240,6 +247,8 @@ export interface StickerEl extends ElBase {
   kind: 'sticker';
   sticker: StickerKey;
   color?: string;
+  /** The date on a booth mark. */
+  note?: string;
 }
 
 /** Drawn by the template and never selected: rules, bunting, borders. */

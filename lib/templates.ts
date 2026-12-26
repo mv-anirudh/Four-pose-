@@ -178,13 +178,13 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     words: { title: 'one for you, one for me' },
     build(p) {
       const stamp = stampDate(p.date);
-      const h = p.sq ? 985 : 1255;
+      const h = p.sq ? 985 : 1220;
       const cx = p.sq ? 500 : 470;
-      const cy = p.sq ? 500 : 640;
+      const cy = p.sq ? 500 : 622;
       const off = p.sq ? 205 : 208;
       p.strip('strip2', 4, 'strip4', cx + off, cy + 24, h, 0.075, '', stamp);
       p.strip('strip1', 0, 'strip4', cx - off + 24, cy - 14, h, -0.065, p.sq ? p.word('title') : '', '');
-      if (!p.sq) p.say('title', 470, 1308, { font: 'hand', size: 78, maxW: 860, maxLines: 1, rot: -0.02 });
+      if (!p.sq) p.say('title', 470, 1300, { font: 'hand', size: 78, maxW: 860, maxLines: 1, rot: -0.02 });
       p.sticker('glint', 'sparkles', p.sq ? 930 : 872, p.sq ? 90 : 20, 0.2, 0.9, p.accent);
     },
   },

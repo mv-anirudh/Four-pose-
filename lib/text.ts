@@ -83,6 +83,7 @@ export async function loadFonts(scenes: Scene[]): Promise<boolean> {
       if (el.kind === 'print') el.labels.forEach((l) => need.add(l.font));
       if (el.kind === 'sticker') {
         need.add('hand');
+        if (el.sticker.startsWith('mark')) need.add('sign').add('type');
         if (el.sticker === 'stamp' || el.sticker === 'postmark' || el.sticker === 'ticket' || el.sticker === 'filmmark') need.add('type');
       }
     }

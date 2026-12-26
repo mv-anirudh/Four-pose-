@@ -424,6 +424,8 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .how strong { display: block; font-size: 1.0625rem; font-weight: 600; }
 .warn { color: var(--curtain); font-weight: 600; }
 .counter a { color: var(--curtain); font-weight: 600; text-underline-offset: 3px; }
+.mark { display: grid; gap: 8px; justify-items: start; margin-top: 6px; }
+.mark h2 { font-size: 0.9375rem; font-weight: 600; }
 .more { font-size: 0.9375rem; }
 .more summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; list-style: none; gap: 6px; }
 .more summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }

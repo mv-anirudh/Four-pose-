@@ -1,5 +1,5 @@
 import { clamp, newId } from './canvas';
-import { cropFor, cropKey, FREE, moveKey, placePhoto, styleKey } from './scene';
+import { cropFor, cropKey, FREE, MARK, moveKey, placePhoto, styleKey } from './scene';
 import type { Crop, Doc, Edit, FreeSticker, FreeText, Photo, PhotoWindow, Scene, TextStyle } from './types';
 
 /* Changes to a single thing on the page. All pure: a Doc in, a Doc out. */
@@ -62,6 +62,7 @@ export function setStyle(d: Doc, id: string, style: Partial<TextStyle> & { text?
 }
 
 export function removeEl(d: Doc, id: string): Doc {
+  if (id === MARK) return { ...d, signature: false };
   if (!isFree(id)) return patchEdit(d, styleKey(d, id), { hidden: true });
   return { ...d, texts: d.texts.filter((t) => FREE + t.id !== id), stickers: d.stickers.filter((s) => FREE + s.id !== id) };
 }
@@ -133,7 +134,7 @@ export interface Guide {
 
 /** Pulls a centre point onto the page's middle, or into line with other things, when it is close. */
 export function snap(scene: Scene, id: string, x: number, y: number, reach: number): { x: number; y: number; guides: Guide[] } {
-  const others = scene.els.filter((e) => e.kind !== 'decor' && e.id !== id && e.id !== 'signature');
+  const others = scene.els.filter((e) => e.kind !== 'decor' && e.id !== id);
   const near = (v: number, lines: number[]): number | null => {
     let best: number | null = null;
     for (const l of lines) if (Math.abs(l - v) < reach && (best === null || Math.abs(l - v) < Math.abs(best - v))) best = l;

@@ -38,7 +38,7 @@ export function newDoc(template: TemplateKey, order: string[], date = todayISO()
     texts: [],
     stickers: [],
     edits: {},
-    signature: true,
+    signature: 'auto',
   };
 }
 
